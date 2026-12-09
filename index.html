@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wattpad213 | Plataforma Escolar de Lectura</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="navbar">
+        <div class="nav-left">
+            <a href="#" class="brand" onclick="mostrarVista('inicio')">
+                <span class="brand-icon">W</span>
+                <span class="brand-text">Wattpad<span class="accent">213</span></span>
+            </a>
+            <nav class="nav-links">
+                <button class="nav-link active" onclick="filtrarCatalogo('todos', this)">Explorar</button>
+                <button class="nav-link" onclick="filtrarCatalogo('Libro Clásico', this)">Clásicos</button>
+                <button class="nav-link" onclick="filtrarCatalogo('Material de Estudio', this)">Apuntes</button>
+                <button class="nav-link" onclick="filtrarCatalogo('Historia de Estudiante', this)">Comunidad</button>
+            </nav>
+        </div>
+
+        <div class="nav-center">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="buscador" placeholder="Buscar título, autor o #etiqueta...">
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <button class="btn btn-write" onclick="abrirEstudioCreacion(false)">✍️ Escribir</button>
+            
+            <div id="auth-buttons" class="auth-group">
+                <button class="btn btn-outline" onclick="abrirModalRegistro()">Iniciar sesión</button>
+                <button class="btn btn-primary" onclick="abrirModalRegistro()">Registrarse</button>
+            </div>
+
+            <div id="user-profile-nav" class="user-nav" style="display: none;">
+                <button class="btn btn-library" onclick="abrirPerfilBiblioteca()">📚 Mi Biblioteca</button>
+                <div class="user-badge-pill" onclick="abrirPerfilBiblioteca()" title="Ver mi perfil">
+                    <span class="avatar-circle" id="nav-avatar">M</span>
+                    <span id="nombre-usuario-nav">Estudiante</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 1: INICIO Y CATÁLOGO PRINCIPAL                      -->
+    <!-- ========================================================= -->
+    <main id="vista-inicio" class="container">
+        
+        <section id="landing-hero" class="hero-welcome">
+            <div class="hero-content">
+                <span class="ps-pill">PROYECTO ESCOLAR • EDICIÓN ESTUDIANTIL</span>
+                <h1>Lee, estudia y publica tus propias historias.</h1>
+                <p>Un espacio diseñado para compartir guías de estudio, libros clásicos y relatos originales creados por alumnos con su Número de Control.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-lg" onclick="abrirModalRegistro()">Comenzar a leer</button>
+                    <button class="btn btn-outline btn-lg" onclick="abrirEstudioCreacion(false)">Crear una historia</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="promo-banner">
+            <div class="promo-info">
+                <h2>Tu progreso lector cuenta</h2>
+                <p id="stat-alumno">Regístrate con tu Número de Control para votar, comentar y publicar tus obras.</p>
+                <div class="stats-pills">
+                    <span class="stat-pill">📚 <strong id="contador-leidos">0</strong> Leídos</span>
+                    <span class="stat-pill">★ <strong id="contador-votados">0</strong> Votados</span>
+                    <span class="stat-pill">✨ <strong id="contador-total">0</strong> En catálogo</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="catalog-section">
+            <div class="section-header">
+                <h3>Las mejores selecciones para ti</h3>
+                <div class="filter-chips">
+                    <button class="chip active" onclick="filtrarCatalogo('todos', this)">Todos</button>
+                    <button class="chip" onclick="filtrarCatalogo('Libro Clásico', this)">Libros Clásicos</button>
+                    <button class="chip" onclick="filtrarCatalogo('Material de Estudio', this)">Material de Estudio</button>
+                    <button class="chip" onclick="filtrarCatalogo('Historia de Estudiante', this)">Historias de Estudiantes</button>
+                </div>
+            </div>
+            <div id="catalogo-grid" class="wattpad-grid"></div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: PERFIL DEL ESTUDIANTE / MI BIBLIOTECA            -->
+    <!-- ========================================================= -->
+    <section id="vista-perfil" class="container" style="display: none;">
+        <div class="profile-header-card">
+            <div class="profile-avatar-xl" id="perfil-avatar-grande">M</div>
+            <div class="profile-details">
+                <span class="ps-pill">PERFIL ESTUDIANTIL VERIFICADO</span>
+                <h2 id="perfil-nombre">Nombre del Estudiante</h2>
+                <p id="perfil-meta">No. Control: 00000000 | Grupo: 5°A | Especialidad</p>
+                <div class="profile-counters">
+                    <div><strong id="perfil-num-escritas">0</strong><span>Obras Publicadas</span></div>
+                    <div><strong id="perfil-num-leidas">0</strong><span>Libros Leídos</span></div>
+                    <div><strong id="perfil-num-votadas">0</strong><span>Votos Dados</span></div>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <button class="btn btn-primary" onclick="abrirEstudioCreacion(false)">+ Nueva Historia</button>
+                <button class="btn btn-outline" onclick="mostrarVista('inicio')">← Volver al Catálogo</button>
+                <button class="btn btn-danger" onclick="cerrarSesion()">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div class="profile-tabs">
+            <button class="p-tab active" onclick="cambiarTabPerfil('mis-obras', this)">✍️ Mis Historias Publicadas</button>
+            <button class="p-tab" onclick="cambiarTabPerfil('mis-lecturas', this)">📚 Historias Leídas</button>
+            <button class="p-tab" onclick="cambiarTabPerfil('mis-votos', this)">★ Mis Votos</button>
+        </div>
+
+        <div id="perfil-grid" class="wattpad-grid"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 3: ESTUDIO DE CREACIÓN WATTPAD (MULTICAPÍTULO)      -->
+    <!-- ========================================================= -->
+    <section id="vista-estudio" class="studio-wrapper" style="display: none;">
+        <div class="studio-topbar">
+            <div class="studio-top-left">
+                <button class="btn-back" onclick="cerrarEstudio()">‹</button>
+                <div>
+                    <span class="studio-subtitle" id="estudio-modo-label">Agregar información de la historia</span>
+                    <h4 id="estudio-header-titulo">Historia sin título</h4>
+                </div>
+            </div>
+            <div class="studio-top-right">
+                <button class="btn btn-outline" onclick="cerrarEstudio()">Cancelar</button>
+                <button id="btn-siguiente-paso" class="btn btn-primary" onclick="irAPasoEscritura()">Siguiente ›</button>
+                <button id="btn-publicar-final" class="btn btn-primary" style="display: none;" onclick="guardarHistoriaCompleta()">Publicar Cambios</button>
+            </div>
+        </div>
+
+        <!-- PASO 1: DETALLES Y PORTADA PERSONALIZADA -->
+        <div id="estudio-paso-1" class="studio-container">
+            <div class="studio-cover-col">
+                <div id="preview-portada" class="cover-upload-box">
+                    <div class="cover-overlay-text">
+                        <span class="cover-badge">VISTA PREVIA</span>
+                        <h3 id="preview-titulo-portada">Tu Título Aquí</h3>
+                    </div>
+                </div>
+
+                <!-- Subir Imagen Personalizada -->
+                <label class="btn btn-outline btn-full upload-label">
+                    🖼️ Subir Imagen de Portada
+                    <input type="file" id="input-imagen-portada" accept="image/*" onchange="procesarImagenPortada(event)" hidden>
+                </label>
+                <button type="button" id="btn-quitar-img" class="btn-text-danger" style="display: none;" onclick="quitarImagenPortada()">✕ Quitar imagen y usar color</button>
+
+                <label class="field-label" style="margin-top: 12px;">O elige color de portada</label>
+                <select id="hist-color-portada" onchange="actualizarPreviewPortada()">
+                    <option value="linear-gradient(135deg, #00439c, #0070d1)">Azul PlayStation</option>
+                    <option value="linear-gradient(135deg, #1e1b4b, #4338ca)">Índigo Nocturno</option>
+                    <option value="linear-gradient(135deg, #064e3b, #059669)">Verde Esmeralda</option>
+                    <option value="linear-gradient(135deg, #7f1d1d, #dc2626)">Rojo Carmesí</option>
+                    <option value="linear-gradient(135deg, #4c1d95, #7c3aed)">Púrpura Misterio</option>
+                </select>
+            </div>
+
+            <div class="studio-form-col">
+                <div class="studio-tabs">
+                    <span class="tab-active">Detalles de la historia</span>
+                </div>
+
+                <input type="hidden" id="historia-id">
+
+                <div class="form-group">
+                    <label class="field-label">Título de la obra</label>
+                    <input type="text" id="hist-titulo" placeholder="Escribe un título atractivo..." oninput="actualizarPreviewPortada()" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-label">Descripción / Sinopsis</label>
+                    <textarea id="hist-sinopsis" rows="3" placeholder="Resume de qué trata tu historia o material de estudio..."></textarea>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="field-label">Tipo de Publicación</label>
+                        <select id="hist-tipo">
+                            <option value="Historia de Estudiante">Historia de Estudiante</option>
+                            <option value="Material de Estudio">Material de Estudio (Apuntes)</option>
+                            <option value="Libro Clásico">Libro Clásico</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="field-label">Categoría</label>
+                        <select id="hist-categoria">
+                            <option value="Ficción / Aventura">Ficción / Aventura</option>
+                            <option value="Programación / Tecnología">Programación / Tecnología</option>
+                            <option value="Ciencia / Matemáticas">Ciencia / Matemáticas</option>
+                            <option value="Literatura / Clásicos">Literatura / Clásicos</option>
+                            <option value="Misterio / Suspenso">Misterio / Suspenso</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-label">Personajes principales</label>
+                    <div class="chip-input-row">
+                        <input type="text" id="input-personaje" placeholder="Nombre del personaje...">
+                        <button type="button" class="btn-add-chip" onclick="agregarChip('personajes')">+</button>
+                    </div>
+                    <div id="lista-personajes" class="chips-container"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="field-label">Etiquetas</label>
+                    <div class="chip-input-row">
+                        <input type="text" id="input-etiqueta" placeholder="Ej: cienciaficcion, examen, aventura...">
+                        <button type="button" class="btn-add-chip" onclick="agregarChip('etiquetas')">+</button>
+                    </div>
+                    <div id="lista-etiquetas" class="chips-container"></div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="field-label">Idioma</label>
+                        <select id="hist-idioma">
+                            <option value="Español">Español</option>
+                            <option value="Inglés">Inglés</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="field-label">Derechos de Autor</label>
+                        <select id="hist-derechos">
+                            <option value="Todos los Derechos Reservados">Todos los Derechos Reservados (Solo tú editas)</option>
+                            <option value="Uso Libre Educativo">Uso Libre Educativo (Colaborativo)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PASO 2: GESTOR DE CAPÍTULOS Y LIENZO DE ESCRITURA -->
+        <div id="estudio-paso-2" class="writer-sheet-container" style="display: none;">
+            <div class="writer-toolbar">
+                <button type="button" class="btn btn-outline btn-sm" onclick="volverAPasoDetalles()">‹ Volver a Detalles</button>
+                
+                <!-- Selector de capítulos dentro del estudio -->
+                <div class="chapter-manager-bar">
+                    <select id="estudio-selector-capitulo" onchange="cambiarCapituloEnEstudio()"></select>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="crearNuevoCapituloEnEstudio()">+ Nuevo Capítulo</button>
+                </div>
+
+                <span id="contador-palabras" class="word-counter">Borrador (0 Palabras)</span>
+            </div>
+
+            <div class="writer-paper">
+                <input type="text" id="hist-subtitulo-capitulo" class="chapter-title-input" placeholder="Título del Capítulo (Ej: Capítulo 1: El inicio)" value="Capítulo 1">
+                <hr class="paper-divider">
+                <textarea id="hist-contenido" class="chapter-body-textarea" placeholder="Escribe aquí el contenido de este capítulo..." oninput="actualizarContadorPalabras()"></textarea>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: REGISTRO E INICIO DE SESIÓN                      -->
+    <!-- ========================================================= -->
+    <div id="modal-registro" class="modal-backdrop" style="display: none;">
+        <div class="modal-card modal-auth">
+            <button class="modal-close" onclick="cerrarModal('modal-registro')">×</button>
+            <div class="modal-auth-header">
+                <span class="brand-icon">W</span>
+                <h3>Acceso Estudiantil Wattpad213</h3>
+                <p>Ingresa con tu Número de Control para publicar, votar y comentar.</p>
+            </div>
+
+            <form id="form-registro">
+                <div class="form-group">
+                    <label>Número de Control</label>
+                    <input type="text" id="reg-control" placeholder="Ej: 24300123" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="reg-nombre" placeholder="Tu nombre y apellido" required>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>Grado y Grupo</label>
+                        <input type="text" id="reg-grupo" placeholder="Ej: 5°A" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Especialidad</label>
+                        <input type="text" id="reg-especialidad" placeholder="Ej: Programación" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Entrar a la Plataforma</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: LECTOR ESTILO HOJA PDF (TEMAS + VOTOS + COMENTARIOS) -->
+    <!-- ========================================================= -->
+    <div id="modal-lector" class="modal-backdrop pdf-viewer-backdrop" style="display: none;">
+        <div class="pdf-viewer-window">
+            <!-- Barra superior del lector -->
+            <div class="pdf-topbar">
+                <div class="pdf-doc-info">
+                    <span class="pdf-badge" id="lector-etiqueta">LECTURA</span>
+                    <span id="lector-titulo-barra" class="pdf-bar-title">Título del libro</span>
+                    <!-- Selector de Capítulo para el lector -->
+                    <select id="lector-selector-capitulo" class="chapter-select-reader" onchange="cambiarCapituloLector()"></select>
+                </div>
+
+                <div class="pdf-controls">
+                    <!-- Temas de Lectura: Claro / Sepia / Oscuro -->
+                    <div class="theme-switcher">
+                        <button class="theme-btn light" onclick="cambiarTemaLector('theme-light')" title="Modo Papel Claro">☀️</button>
+                        <button class="theme-btn sepia" onclick="cambiarTemaLector('theme-sepia')" title="Modo Sepia">📜</button>
+                        <button class="theme-btn dark" onclick="cambiarTemaLector('theme-dark')" title="Modo Oscuro">🌙</button>
+                    </div>
+
+                    <button class="btn-pdf-tool" onclick="cambiarTamanoFuente(-2)" title="Reducir letra">A-</button>
+                    <button class="btn-pdf-tool" onclick="cambiarTamanoFuente(2)" title="Aumentar letra">A+</button>
+                    
+                    <!-- Botón de Votar (Estrella) -->
+                    <button id="btn-votar-actual" class="btn btn-vote" onclick="alternarVotoHistoria()">★ Votar (<span id="lector-votos-count">0</span>)</button>
+                    
+                    <button class="btn btn-outline btn-sm" onclick="marcarComoLeido()">✓ Leído</button>
+                    <button id="btn-editar-actual" class="btn btn-primary btn-sm" style="display: none;" onclick="editarHistoriaActual()">✎ Editar</button>
+                    <button id="btn-eliminar-actual" class="btn btn-danger btn-sm" style="display: none;" onclick="eliminarHistoriaActual()">🗑</button>
+                    <button class="modal-close-pdf" onclick="cerrarModal('modal-lector')">✕</button>
+                </div>
+            </div>
+
+            <!-- Área de hoja de lectura + Comentarios -->
+            <div class="pdf-scroll-area" id="pdf-scroll-container">
+                <article id="hoja-lectura" class="pdf-page-sheet theme-light">
+                    <div class="pdf-sheet-header">
+                        <h1 id="lector-titulo">Título de la Obra</h1>
+                        <p id="lector-autor" class="pdf-author-line">Por Autor • Capítulo 1</p>
+                        <div id="lector-meta-chips" class="pdf-meta-tags"></div>
+                    </div>
+
+                    <div id="lector-contenido" class="pdf-paragraphs-container"></div>
+
+                    <!-- Navegación rápida entre capítulos al final de la hoja -->
+                    <div class="chapter-bottom-nav">
+                        <button id="btn-cap-anterior" class="btn btn-outline btn-sm" onclick="navegarCapitulo(-1)">← Capítulo Anterior</button>
+                        <button id="btn-cap-siguiente" class="btn btn-primary btn-sm" onclick="navegarCapitulo(1)">Siguiente Capítulo →</button>
+                    </div>
+
+                    <!-- SECCIÓN DE COMENTARIOS ESTILO WATTPAD -->
+                    <div class="comments-section">
+                        <h4>💬 Comentarios de la comunidad (<span id="contador-comentarios">0</span>)</h4>
+                        <form id="form-comentario" class="comment-form" onsubmit="publicarComentario(event)">
+                            <input type="text" id="input-comentario" placeholder="Escribe un comentario o reseña sobre este capítulo..." required>
+                            <button type="submit" class="btn btn-primary btn-sm">Comentar</button>
+                        </form>
+                        <div id="lista-comentarios" class="comments-list"></div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+<!-- ========================================================= -->
+    <!-- ASISTENTE IA FLOTANTE (BOT213)                            -->
+    <!-- ========================================================= -->
+    <button id="btn-abrir-bot" class="bot-fab" onclick="alternarChatBot()" title="Asistente IA Wattpad213">
+        🤖 <span class="bot-fab-label">IA 213</span>
+    </button>
+
+    <div id="ventana-bot" class="bot-window" style="display: none;">
+        <div class="bot-header">
+            <div class="bot-title-group">
+                <span class="bot-avatar">🤖</span>
+                <div>
+                    <h4>Asistente Wattpad213</h4>
+                    <span class="bot-status">● En línea • Guía y Creatividad</span>
+                </div>
+            </div>
+            <button class="bot-close" onclick="alternarChatBot()">✕</button>
+        </div>
+
+        <div id="bot-mensajes" class="bot-messages">
+            <div class="bot-msg bot">
+                ¡Hola! Soy <strong>Bot213</strong>. Puedo recomendarte lecturas del catálogo, resumir el libro que estés leyendo o darte ideas para escribir tu historia. ¿En qué te ayudo?
+            </div>
+        </div>
+
+        <!-- Botones rápidos de sugerencia -->
+        <div class="bot-quick-chips">
+            <button type="button" onclick="enviarSugerenciaBot('Recomiéndame una historia')">📚 Recomendar</button>
+            <button type="button" onclick="enviarSugerenciaBot('Dame una idea para escribir')">✍️ Idea de historia</button>
+            <button type="button" onclick="enviarSugerenciaBot('¿Qué libro es el más votado?')">★ Más votado</button>
+        </div>
+
+        <form class="bot-input-form" onsubmit="procesarMensajeBot(event)">
+            <input type="text" id="input-bot" placeholder="Pregúntame algo o pide una recomendación..." autocomplete="off" required>
+            <button type="submit" class="btn btn-primary btn-sm">➤</button>
+        </form>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
